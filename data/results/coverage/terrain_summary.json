@@ -1,0 +1,25 @@
+{
+  "height_m": [
+    0.0,
+    15.0,
+    30.0,
+    45.0,
+    60.0,
+    75.0,
+    90.0
+  ],
+  "storage_complex": [
+    14762,
+    24766,
+    25600,
+    25512,
+    26048,
+    26132,
+    26226
+  ],
+  "loocv_mean_error": 0.12935828585395315,
+  "loocv_interior_error": 0.04484756423475357,
+  "loocv_max_error": 0.6776859504132231,
+  "deployment_decisions_correct": 5,
+  "deployment_decisions_total": 7
+}

@@ -1,29 +1,32 @@
-# QTT Compression of the Terminal-Slice Complex Field of a 3-D PE Solver — Reproducibility Code
+# A Compact, Trust-Certified Database for Multi-Frequency Three-Dimensional Parabolic-Equation Coverage — Reproducibility Code
 
-This repository contains the code that reproduces the solver benchmarks, the
-quantics tensor-train (QTT) compression study, the external baselines, and the
-six propagation scenarios reported in the associated manuscript. The code
-builds a deterministic three-dimensional (3-D) split-step Fourier (SSFT)
-parabolic-equation (PE) solver and applies a TT-SVD QTT decomposition to the
-**terminal-slice complex field** (not to a decibel display array). No result is
-hard-coded, no fitted or interpolated surrogate stands in for a computed
-field, and failures are reported with their physical cause rather than
-hidden.
+This repository builds a compact database of multi-frequency three-dimensional
+(3-D) parabolic-equation (PE) coverage fields and the query-time machinery that
+keeps every answer inside a certified error bound. A deterministic 3-D
+split-step Fourier (SSFT) PE solver produces the reference fields; a quantics
+tensor-train (TT-SVD) decomposition stores the complex terminal-slice fields;
+and a trust layer classifies each query from physical features known at query
+time and either returns a compressed answer with a certified bound or routes
+the query to the solver. No result is hard-coded, and no fitted or interpolated
+surrogate stands in for a computed field.
 
-> **Repository.** The public source code is hosted on GitHub at
+> **Repository.** The public source is hosted on GitHub at
 > [https://github.com/wrd3306/qtt-3d-pe](https://github.com/wrd3306/qtt-3d-pe)
-> and is archived on Zenodo (version v1.0.0) under the persistent DOI
-> [10.5281/zenodo.24140022](https://doi.org/10.5281/zenodo.24140022).
+> and archived on Zenodo. The concept DOI
+> [10.5281/zenodo.24140021](https://doi.org/10.5281/zenodo.24140021) always
+> resolves to the latest archived release; individual version DOIs are listed
+> on the Zenodo record.
 
 ## 1. Repository layout
 
 | Path | Contents |
 |---|---|
-| `solver/` | Trusted 3-D SSFT PE library: medium, operators, propagator, terrain, antenna, field I/O |
-| `qtt/` | Binary quantization and complex TT-SVD, uniform `QTTModel` interface, phase-aware interpolation |
+| `solver/` | 3-D SSFT PE library: medium, operators, propagator, terrain, antenna, field I/O |
+| `qtt/` | Binary quantization and complex TT-SVD, `QTTModel` interface, field error metrics, phase-aware interpolation |
+| `coverage/` | Trust-tier classification, compressed coverage database, calibration, and solver fallback |
 | `baselines/` | Direct interpolation, POD/ROM, truncated SVD, and Kuttler–Dockery narrow-angle PE |
 | `scenarios/` | Refractivity profiles and the six-scenario head-to-head builder |
-| `scripts/` | Benchmark, dataset, decomposition, baseline, and scenario drivers; smoke test |
+| `scripts/` | Benchmark, dataset, decomposition, baseline, scenario, and coverage drivers; smoke test |
 | `data/results/` | Recorded scalar result snapshot (`.json`) used in the manuscript; large field archives are regenerated, not shipped |
 | `figures/` | Generated vector PDFs and 600 dpi PNGs (created on demand; not shipped) |
 
@@ -78,7 +81,11 @@ This runs, in order, and aborts on the first failure:
 4. phase-aware versus complex-linear held-out comparison
    (`scripts/phase_aware_run.py`);
 5. external baselines (`scripts/run_baselines.py`);
-6. six-scenario head-to-head (`scripts/run_scenarios.py`).
+6. six-scenario head-to-head (`scripts/run_scenarios.py`);
+7. coverage guarantee check (`scripts/coverage_guarantees.py`);
+8. coverage workload storage and timing (`scripts/coverage_workloads.py`);
+9. terrain storage scan and leave-one-out prediction
+   (`scripts/coverage_terrain.py`).
 
 A transcript is written to `data/reproduce_run.log`. Individual stages can
 also be run directly from `scripts/`.
@@ -117,49 +124,66 @@ ranks, storage counts, compression ratios, and errors are machine-invariant.
 - Airy surface duct: rel. $L_2 = 2.86\times10^{-2}$, amplitude
   $2.09\times10^{-2}$, phase residual $0.022$ rad.
 
-### Honest QTT compression, (16, 64, 128) complex field
+### Compressed storage of the 16-frequency (16, 64, 128) complex field
 
 At the operating truncation $\varepsilon=10^{-3}$:
 
 - peak rank 49;
 - 14,762 complex scalars against 131,072 dense complex values;
-- compression ratio **8.88**;
-- in-grid rel. $L_2 = 5.62\times10^{-4}$, path-loss RMS $0.13$ dB
-  (95th percentile $0.24$ dB, maximum $1.85$ dB).
+- storage ratio **8.88**;
+- in-grid rel. $L_2 = 5.62\times10^{-4}$, path-loss RMS $0.128$ dB
+  (95th percentile $0.243$ dB, maximum $1.81$ dB).
 
-The sweep spans CR $0.43$ at $\varepsilon=0$ (full rank, TT rank overhead)
-to $26.4$ at $\varepsilon=3\times10^{-2}$.
+The sweep spans storage ratio $0.43$ at $\varepsilon=0$ (full rank, TT rank
+overhead) to $26.43$ at $\varepsilon=3\times10^{-2}$.
 
-Four-dimensional extension adding source height
-$(16,4,64,128)=524{,}288$: peak rank 99, 71,900 scalars, CR **7.29**,
-rel. $L_2 = 6.19\times10^{-4}$, $0.13$ dB RMS at the same $\varepsilon$.
+The four-dimensional extension adding source height
+$(16,4,64,128)=524{,}288$ reaches peak rank 99, 71,900 scalars, ratio
+**7.29**, rel. $L_2 = 6.19\times10^{-4}$, and $0.135$ dB RMS at the same
+$\varepsilon$.
 
 ### Cost break-even
 
-Offline: $18.31$ s for the 16 training PE solves plus $0.10$ s for the TT-SVD
-decomposition ($18.41$ s total). One online TT prediction takes $0.0029$ s; one
-direct PE solve takes $0.728$ s. Equating cumulative costs gives the
-break-even $Q\approx25.4$ queries. In storage, the 14,762 core scalars equal
-1.80 single-frequency field slices. These timings were measured on the
-workstation in Section 2; on different hardware the wall-clock values change
-while the query count shifts only modestly.
+The 16 training PE solves take $14.77$ s and the TT-SVD decomposition $0.11$ s
+($14.87$ s offline). One online compressed answer takes $0.00292$ s; one
+direct PE solve takes $0.739$ s. Equating cumulative costs gives the break-even
+at $Q\approx20.2$ queries. In storage, the 14,762 core scalars equal $1.80$
+single-frequency field slices. Wall-clock values change with hardware; the
+ranks, storage counts, and error bounds do not.
 
-### Off-grid failure and phase-aware method
+### Query-level trust certification and guarantees
 
-On the 16-point training grid the coherent complex field cannot be predicted
-off-grid because the Lloyd-mirror fringes are under-sampled. The mechanism
-check with $N_f=16/32/64$ training frequencies reduces the held-out complex
-error to $0.689 / 0.122 / 0.037$. The phase-aware interpolation separates
-magnitude and unwrapped phase and cuts the off-grid path-loss error to
-$0.42$ dB mean (raw complex interpolation $4.92$ dB mean), but it retains the
-dense 131,072-value field and leaves the absolute complex phase off-grid; it
-is a precision method, not a compression method.
+The trust layer assigns one of three tiers from query-time physical features:
+in-grid, off-grid path-loss, and off-grid coherent. Calibration on the held-out
+frequencies certifies an in-grid path-loss bound of $0.210$ dB and an
+off-grid path-loss bound of $0.582$ dB; off-grid coherent queries are routed
+to the solver rather than extrapolated. The guarantee check reports
+**zero violations**: every certified answer stays within its advertised bound,
+and every routed answer is the exact solver field (complex rel. error $0$).
+
+### Workload storage and timing
+
+Across three query profiles at 40 and 80 queries, the fixed database occupies
+$2{,}333{,}344$ bytes ($2.33$ MB) against $33.5$–$44.0$ MB for dense storage,
+a saving of $14.38$–$18.87\times$. The solver-fallback fraction ranges from
+$0\%$ to $37.5\%$ with the profile; mean path-loss error stays between
+$0.157$ and $0.216$ dB, with a single-query maximum of $0.582$ dB.
+
+### Terrain storage and parameter-free prediction
+
+For Gaussian hill heights $H=(0,15,30,45,60,75,90)$ m, storage is
+$(14762,24766,25600,25512,26048,26132,26226)$ and the peak rank rises from 49
+to 64 and then saturates. A parameter-free leave-one-out interpolation
+predicts storage with mean error $12.9\%$ ($4.5\%$ over interior points,
+$67.8\%$ at the flat endpoint where a one-sided neighbour cannot reproduce the
+flat-to-rough step) and recovers the three-band deployment decision in $5$ of
+$7$ cases.
 
 ### External baselines and scenarios
 
 Four reference methods (direct interpolation, POD/ROM, truncated SVD,
-Kuttler–Dockery narrow-angle PE) are run on the same fields under a uniform
-`fit/predict/storage` interface, and the comparison is repeated over six
+Kuttler–Dockery narrow-angle PE) run on the same fields under a uniform
+`fit/predict/storage` interface, and the comparison repeats over six
 propagation scenarios (free space, evaporation duct, Gaussian hill, two
 ridges, surface duct, elevated duct).
 
@@ -176,6 +200,8 @@ ridges, surface duct, elevated duct).
 - `qtt/model.py` — uniform `QTTModel` interface over the TT cores.
 - `qtt/metrics.py` — validity mask, field error metrics, direct PE reference field.
 - `qtt/phase_interp.py` — phase-aware held-out interpolation.
+- `coverage/trust.py` — query-time trust tiers and certified bounds.
+- `coverage/database.py` — compressed coverage database, calibration, routing, and solver fallback.
 - `baselines/` — direct field interpolation, POD-ROM, truncated SVD, Kuttler–Dockery PE.
 - `scenarios/` — refractivity profiles and the six-scenario builder.
 
@@ -185,12 +211,12 @@ This release is provided under the MIT License (see `LICENSE`).
 
 ## 8. Citing
 
-If you use this code, cite the associated manuscript. The archived software
-(version v1.0.0) can be cited as:
+If you use this code, cite the associated manuscript:
 
-> R. Wang, M. Wang, Y. Ma, and R. Zhang, "qtt-3d-pe: Reproducible code for a
-> systematic assessment of quantics tensor-train compression for 3-D
-> parabolic-equation propagation fields," Zenodo, 2026,
-> DOI: 10.5281/zenodo.24140022.
+> R. Wang, M. Wang, Y. Ma, and R. Zhang, "A Compact, Trust-Certified Database
+> for Multi-Frequency Three-Dimensional Parabolic-Equation Coverage."
 
-The full bibliographic entry for the manuscript is added after publication.
+The full bibliographic entry, including journal and DOI, is added after
+publication. For the archived software, use the concept DOI
+[10.5281/zenodo.24140021](https://doi.org/10.5281/zenodo.24140021) or the
+specific version DOI shown on the Zenodo record.

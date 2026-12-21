@@ -10,6 +10,9 @@ Stages (each must exit 0):
   4. phase-aware vs complex-linear held-out comparison
   5. external baselines
   6. six-scenario head-to-head
+  7. coverage-database guarantee check
+  8. coverage-database workload storage/timing
+  9. terrain storage scan and leave-one-out prediction
 
 All generated fields, results and figures are written under data/ and figures/.
 A transcript is mirrored to data/reproduce_run.log.
@@ -50,6 +53,9 @@ def main():
         ("phase-aware comparison", [PY, "scripts/phase_aware_run.py"]),
         ("baselines", [PY, "scripts/run_baselines.py"]),
         ("scenarios", [PY, "scripts/run_scenarios.py"]),
+        ("coverage guarantees", [PY, "scripts/coverage_guarantees.py"]),
+        ("coverage workloads", [PY, "scripts/coverage_workloads.py"]),
+        ("coverage terrain", [PY, "scripts/coverage_terrain.py"]),
     ]
     results = {}
     for name, argv in stages:

@@ -10,6 +10,7 @@ data/solver/
 data/qtt/
 data/baselines/
 data/scenarios/
+data/coverage/
 data/*.log
 figures/
 

@@ -1,0 +1,11 @@
+{
+  "n_freq": 16,
+  "solves_total_s": 13.695973200010485,
+  "solve_single_median_s": 0.8027733999988413,
+  "separable_fit_s": 0.14141890000610147,
+  "interpolation_gate_s": 1.6575786000030348,
+  "offline_build_total_s": 15.494970700019621,
+  "query_median_s": 3.100000321865082e-05,
+  "gate_measured_db": 2.1288385267396923,
+  "note": "total measured end-to-end; fit and gate medians over repeats, solves measured once over the 16 frequencies"
+}

@@ -1,0 +1,72 @@
+{
+  "stratified": {
+    "per_scene": [
+      {
+        "scene": "free_space",
+        "separable_perfreq_rms": 0.566842798787138,
+        "phase_aware_perfreq_rms": 0.6636620119286978
+      },
+      {
+        "scene": "surface_duct",
+        "separable_perfreq_rms": 0.5672743764386947,
+        "phase_aware_perfreq_rms": 0.6649850194497824
+      },
+      {
+        "scene": "elevated_duct",
+        "separable_perfreq_rms": 0.5657124644353584,
+        "phase_aware_perfreq_rms": 0.6629809917547317
+      },
+      {
+        "scene": "evaporation_duct",
+        "separable_perfreq_rms": 0.5673737673250018,
+        "phase_aware_perfreq_rms": 0.6647862849660806
+      }
+    ],
+    "pooled": {
+      "separable": {
+        "perfreq_rms_mean": 0.5668008517465483,
+        "pooled_rms": 0.6866393072355339,
+        "p95": 1.441199091374945,
+        "max": 2.9228581559820492,
+        "n_points": 24642
+      },
+      "phase_aware": {
+        "perfreq_rms_mean": 0.6641035770248231,
+        "pooled_rms": 0.7830240317430658,
+        "p95": 1.6287371263918915,
+        "max": 2.954069690633795,
+        "n_points": 24624
+      }
+    }
+  },
+  "terrain": {
+    "per_scene": [
+      {
+        "scene": "gaussian_terrain",
+        "separable_perfreq_rms": 7.733119481133319,
+        "phase_aware_perfreq_rms": 7.728695780897256
+      },
+      {
+        "scene": "multi_peak",
+        "separable_perfreq_rms": 7.118419757537208,
+        "phase_aware_perfreq_rms": 7.230310673036716
+      }
+    ],
+    "pooled": {
+      "separable": {
+        "perfreq_rms_mean": 7.425769619335265,
+        "pooled_rms": 7.6640287161523295,
+        "p95": 16.363573773101596,
+        "max": 36.571784548779775,
+        "n_points": 6859
+      },
+      "phase_aware": {
+        "perfreq_rms_mean": 7.479503226966986,
+        "pooled_rms": 7.735744792078414,
+        "p95": 16.44523673404455,
+        "max": 36.711075639140546,
+        "n_points": 6852
+      }
+    }
+  }
+}

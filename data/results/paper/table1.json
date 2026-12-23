@@ -1,0 +1,62 @@
+[
+  {
+    "method": "Dense",
+    "complex_scalars": 131072,
+    "bytes": 2097152,
+    "pooled_rms": 0.0,
+    "pooled_p95": 0.0,
+    "pooled_max": 0.0,
+    "per_freq_mean_rms": 0.0,
+    "n_points": 33050
+  },
+  {
+    "method": "Separable rank 1",
+    "complex_scalars": 3072,
+    "bytes": 49152,
+    "pooled_rms": 0.0024983974554529925,
+    "pooled_p95": 0.005250175212233528,
+    "pooled_max": 0.02488179021299546,
+    "per_freq_mean_rms": 0.0010500899786164875,
+    "n_points": 33050
+  },
+  {
+    "method": "Separable rank 2",
+    "complex_scalars": 6144,
+    "bytes": 98304,
+    "pooled_rms": 6.773230381313269e-07,
+    "pooled_p95": 5.926650326396727e-07,
+    "pooled_max": 1.6020639746909472e-05,
+    "per_freq_mean_rms": 2.072672691824748e-07,
+    "n_points": 33050
+  },
+  {
+    "method": "Separable rank 4",
+    "complex_scalars": 12288,
+    "bytes": 196608,
+    "pooled_rms": 3.4471180847633573e-10,
+    "pooled_p95": 6.356709242831937e-10,
+    "pooled_max": 7.09967581872343e-09,
+    "per_freq_mean_rms": 3.559502382289767e-10,
+    "n_points": 33050
+  },
+  {
+    "method": "Separable rank 8",
+    "complex_scalars": 24576,
+    "bytes": 393216,
+    "pooled_rms": 8.538379545710974e-12,
+    "pooled_p95": 1.5562413087997544e-11,
+    "pooled_max": 1.7311992410378708e-10,
+    "per_freq_mean_rms": 8.073706726324209e-12,
+    "n_points": 33050
+  },
+  {
+    "method": "QTT, eps=1e-3",
+    "complex_scalars": 14762,
+    "bytes": 236192,
+    "pooled_rms": 0.16163014926480979,
+    "pooled_p95": 0.2990314567766161,
+    "pooled_max": 2.844809914606568,
+    "per_freq_mean_rms": 0.15440410379401456,
+    "n_points": 32936
+  }
+]
